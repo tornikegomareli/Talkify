@@ -1,7 +1,7 @@
 /// Turns the Vocabulary into what each Recognizer is told to expect.
 ///
 /// The input is the Vocabulary in its own order, newest last. Until learned
-/// heard forms give it a ranking signal (ADR-9001), recency is the only one,
+/// heard forms give it a ranking signal (ADR-0010), recency is the only one,
 /// so that order is the ranking: likeliest last. Each Recognizer reads hints
 /// differently, so each gets its own plan from the same list.
 ///

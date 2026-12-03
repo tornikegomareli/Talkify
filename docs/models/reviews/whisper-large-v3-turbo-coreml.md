@@ -1,11 +1,11 @@
 # Review: Whisper large-v3-turbo (`whisper-large-v3-turbo-coreml`)
 
-Listed as `available` on synthetic evidence under ADR-9001. Real-voice numbers from the
+Listed as `available` on synthetic evidence under ADR-0010. Real-voice numbers from the
 soak replace these; the same gate holds for both.
 
-Reviewers: `t_c8121969` (verify card: independent re-run, network audit, adversarial
-review) and `t_47119487` (slice 4: the Whisper Recognizer and its first corpus gate), on
-the Swagatar talkify-oss board. Date: 2026-11-11.
+Reviewed in two separate passes: one built the Whisper Recognizer and its first corpus
+gate; the other independently re-ran it, audited the network and reviewed it
+adversarially. Date: 2026-11-11.
 
 ## Gate, re-measured
 
@@ -14,7 +14,7 @@ Corpus `hint-spike-corpus`, `corpus.json` SHA-256 `b3811fe4…a93a`, 48 syntheti
 WhisperKit 1.1.1. Scored by the corpus harness and again by a separate script written
 from `corpus.json`'s rules; both agree.
 
-| Gate (ADR-9001) | Measured | Result |
+| Gate (ADR-0010) | Measured | Result |
 |---|---|---|
 | Terms at least 10 points over Apple's best arm | 32/36 (88.9 %) against 26/36 (72.2 %): +16.7 points | pass |
 | Every control unchanged | 18/18 unit-normalised; 15/18 strict, the 3 being "3mm" formatting Whisper writes with no prompt as well | pass |
@@ -27,7 +27,7 @@ of zeros return no text. The first load on a Mac compiles for the Neural Engine:
 here, with the process peaking at 742 MiB; Install pays it.
 
 Apple's best arm (DictationTranscriber with contextual strings and a custom language
-model) is re-scored from the cycle 1 spike's stored outputs, not re-run on macOS 27.
+model) is re-scored from the original spike's stored outputs, not re-run on macOS 27.
 
 ## Network
 
@@ -51,6 +51,6 @@ the size caps, and catalog entries the lint should refuse. The lint let through 
 that names a folder outside the install root, so Delete could remove all of
 `Application Support/Talkify`; it also missed install paths that collide on a
 case-insensitive volume, a file beneath another file, a non-Core ML format and a missing
-network-deny result. All five are fixed with tests (PR #11). The rest held, within the
+network-deny result. All five are fixed with tests. The rest held, within the
 threat model the installer states: it guards integrity, not a local attacker who can
 already edit the app.

@@ -26,7 +26,7 @@ struct UpdatesTests {
     #expect(feed?.hasPrefix("https://") == true, "SUFeedURL is missing or not https")
     // An EdDSA public key is 32 bytes, base64-encoded.
     #expect(Data(base64Encoded: key ?? "")?.count == 32)
-    // ADR-9001: the feed itself is signed, and Sparkle starts with that only
+    // ADR-0010: the feed itself is signed, and Sparkle starts with that only
     // when the archive is verified before extraction too.
     #expect(bundle.object(forInfoDictionaryKey: "SURequireSignedFeed") as? Bool == true)
     #expect(bundle.object(forInfoDictionaryKey: "SUVerifyUpdateBeforeExtraction") as? Bool == true)

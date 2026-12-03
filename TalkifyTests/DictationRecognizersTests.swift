@@ -138,13 +138,13 @@ struct DictationRecognizersTests {
 
   @Test func theChosenModelRunsTheSessionWithTheVocabulary() async throws {
     let rig = try makeRig()
-    await rig.recognizers.setHints(["Talkify", "Wren"])
+    await rig.recognizers.setHints(["Talkify", "Kestrel"])
     rig.store.use(rig.model)
     await rig.recognizers.prepare()
 
     #expect(try await runSession(rig) == "Catalog Model")
-    #expect(rig.loads.hints == [["Talkify", "Wren"]])
-    #expect(rig.catalogModel.entries.prefix(2) == ["hints:Talkify,Wren", "start:en_US"])
+    #expect(rig.loads.hints == [["Talkify", "Kestrel"]])
+    #expect(rig.catalogModel.entries.prefix(2) == ["hints:Talkify,Kestrel", "start:en_US"])
     #expect(rig.catalogModel.entries.last == "finish")
     #expect(rig.store.notice == nil)
 
@@ -290,11 +290,11 @@ struct DictationRecognizersTests {
     let preparing = Task { await rig.recognizers.prepare() }
     while rig.loads.hints.isEmpty { await Task.yield() }
 
-    await rig.recognizers.setHints(["Talkify", "Wren"])
+    await rig.recognizers.setHints(["Talkify", "Kestrel"])
     gate.open()
     await preparing.value
 
-    #expect(rig.catalogModel.entries.filter { $0.hasPrefix("hints:") } == ["hints:Talkify", "hints:Talkify,Wren"])
+    #expect(rig.catalogModel.entries.filter { $0.hasPrefix("hints:") } == ["hints:Talkify", "hints:Talkify,Kestrel"])
   }
 
   @Test func twoPreparationsOfOneChoiceLoadItOnce() async throws {

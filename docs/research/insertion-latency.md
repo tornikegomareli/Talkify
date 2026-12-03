@@ -26,7 +26,7 @@ xcodebuild test-without-building -project Talkify.xcodeproj -scheme Talkify \
   -destination 'platform=macOS' -only-testing:TalkifyTests/InsertionLatencyBenchmark
 ```
 
-The test fails when Whisper's p90 is over 1.0 s, the gate ADR-9001 set.
+The test fails when Whisper's p90 is over 1.0 s, the gate ADR-0010 set.
 
 ## Results
 
@@ -39,8 +39,8 @@ M4 Max, macOS 27.2.1, 2026-11-11. Nearest-rank percentiles over 48 sessions, two
 | Whisper large-v3-turbo | 1 | 820 ms | 835 ms | 843 ms | 820 ms |
 | Whisper large-v3-turbo | 2 | 822 ms | 840 ms | 856 ms | 822 ms |
 
-Whisper adds about 0.77 s at the median. That is more than the roughly 0.5 s extra cycle 3
-accepted, though under the 1.0 s p90 gate it was accepted with, in both runs. Loading and
+Whisper adds about 0.77 s at the median. That is more than the roughly 0.5 s extra first
+estimated, though under the 1.0 s p90 gate in both runs. Loading and
 warming it took 3.0 s in run 1 and
 139 s in run 2, which recompiled for the Neural Engine after the full test suite had run
 in between; why that cache was dropped is not known. Sessions run on Apple Speech while a

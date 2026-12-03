@@ -3,16 +3,16 @@ import Testing
 @testable import Talkify
 
 struct HintPlannerTests {
-  /// The spike's 49-term Vocabulary: 40 glossary terms never spoken in the corpus,
-  /// then the nine that are, so the likeliest come last.
+  /// A 49-term Vocabulary shaped like the spike's: 40 glossary terms never spoken in
+  /// the corpus, then the nine that are, so the likeliest come last.
   private let spikeVocabulary = [
-    "Kubernetes", "Grafana", "Postgres", "Tailscale", "Pushover", "Mnemosyne", "Hermes",
-    "Sparkle", "FluidAudio", "WhisperKit", "Notion", "Todoist", "Obsidian", "reMarkable",
-    "Raindrop", "YouVersion", "Jira", "Confluence", "Discord", "Telegram", "Pebble", "Chuy",
-    "Sam", "Index01", "Hindsight", "Codex", "Anthropic", "Nous", "Argmax", "Moonshine",
+    "Kubernetes", "Grafana", "Postgres", "Tailscale", "Prometheus", "Terraform", "Nginx",
+    "Sparkle", "FluidAudio", "WhisperKit", "Redis", "Kafka", "Elixir", "Haskell",
+    "Rust", "Zig", "Gradle", "Maven", "Homebrew", "Ansible", "Jenkins", "Vite",
+    "Deno", "Bun", "Svelte", "Remix", "Astro", "Nuxt", "Argmax", "Moonshine",
     "Granite", "Parakeet", "SpeechAnalyzer", "Xcode", "Swift", "Metal", "AppKit", "SwiftUI",
-    "Sendable", "Gomareli", "Talkify", "Swagatar", "Hampton", "Wren", "Hedy", "Erin",
-    "Stephen", "Vorno", "ChainBuilder",
+    "Sendable", "Gomareli", "Talkify", "Lovelace", "Hopper", "Kestrel", "Ada", "Grace",
+    "Turing", "Plover", "Starling",
   ]
 
   /// A stand-in tokenizer: one token per character, so budgets are easy to reason about.
@@ -26,7 +26,7 @@ struct HintPlannerTests {
   @Test func appleGetsTheVocabularyExactlyAsGiven() {
     #expect(HintPlanner.contextualStrings(for: spikeVocabulary) == spikeVocabulary)
     #expect(HintPlanner.contextualStrings(for: []) == [])
-    let untidy = ["Wren", " Wren ", "", "wren", String(repeating: "x", count: 200)]
+    let untidy = ["Kestrel", " Kestrel ", "", "kestrel", String(repeating: "x", count: 200)]
     #expect(HintPlanner.contextualStrings(for: untidy) == untidy)
   }
 
@@ -36,7 +36,7 @@ struct HintPlannerTests {
   }
 
   @Test func termsJoinInTheOrderGivenAndEndTheLine() {
-    #expect(HintPlanner.whisperPrompt(for: ["Talkify", "Wren", "Vorno"], tokenCount: free) == "Talkify, Wren, Vorno.")
+    #expect(HintPlanner.whisperPrompt(for: ["Talkify", "Kestrel", "Plover"], tokenCount: free) == "Talkify, Kestrel, Plover.")
   }
 
   @Test func aLongListKeepsTheNewestFifteenWithTheLikeliestLast() throws {
@@ -48,12 +48,12 @@ struct HintPlannerTests {
   @Test func theSpikeVocabularyKeepsItsSpokenTermsAndSixGlossaryTermsBeforeThem() throws {
     let kept = try terms(HintPlanner.whisperPrompt(for: spikeVocabulary, tokenCount: free))
     #expect(kept == Array(spikeVocabulary.suffix(15)))
-    #expect(kept.last == "ChainBuilder")
+    #expect(kept.last == "Starling")
   }
 
   @Test func aRepeatedTermKeepsItsLaterPlaceInAnyCasing() {
-    #expect(HintPlanner.whisperPrompt(for: ["Wren", "Vorno", " Wren "], tokenCount: free) == "Vorno, Wren.")
-    #expect(HintPlanner.whisperPrompt(for: ["Wren", "Vorno", "WREN"], tokenCount: free) == "Vorno, WREN.")
+    #expect(HintPlanner.whisperPrompt(for: ["Kestrel", "Plover", " Kestrel "], tokenCount: free) == "Plover, Kestrel.")
+    #expect(HintPlanner.whisperPrompt(for: ["Kestrel", "Plover", "KESTREL"], tokenCount: free) == "Plover, KESTREL.")
   }
 
   @Test func repeatsDoNotTakeSlotsFromOtherTerms() throws {
@@ -73,7 +73,7 @@ struct HintPlannerTests {
 
   @Test func aTermTooLongToFitIsSkippedAndOlderTermsStillFill() {
     let long = String(repeating: "x", count: HintPlanner.whisperTokenBudget)
-    #expect(HintPlanner.whisperPrompt(for: ["Hedy", "Erin", long, "Wren"], tokenCount: perCharacter) == "Hedy, Erin, Wren.")
+    #expect(HintPlanner.whisperPrompt(for: ["Ada", "Grace", long, "Kestrel"], tokenCount: perCharacter) == "Ada, Grace, Kestrel.")
     #expect(HintPlanner.whisperPrompt(for: [long], tokenCount: perCharacter) == nil)
   }
 
@@ -95,7 +95,7 @@ struct HintPlannerTests {
   }
 
   @Test func theSameVocabularyAlwaysPlansTheSamePrompt() {
-    let hints = spikeVocabulary + ["wren", "Kubernetes"]
+    let hints = spikeVocabulary + ["kestrel", "Kubernetes"]
     let first = HintPlanner.whisperPrompt(for: hints, tokenCount: perCharacter)
     for _ in 0..<10 {
       #expect(HintPlanner.whisperPrompt(for: hints, tokenCount: perCharacter) == first)

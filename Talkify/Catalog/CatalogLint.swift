@@ -11,7 +11,7 @@ enum CatalogLint {
   /// `us.aws.cdn.hf.co` for the Whisper entry's weights.
   static let redirectHostSuffixes = [".huggingface.co", ".cdn.hf.co"]
   static let licences: Set<String> = ["MIT", "Apache-2.0", "CC-BY-4.0"]
-  /// Formats Core ML parses in process (ADR-9001). Any other needs an XPC service with no
+  /// Formats Core ML parses in process (ADR-0010). Any other needs an XPC service with no
   /// network entitlement first, and Talkify has none yet.
   static let inProcessFormats: Set<CatalogModel.Format> = [.coreMLCompiled, .coreMLPackage]
   /// Catalog Models load only past the Core ML fix in macOS 26.7.

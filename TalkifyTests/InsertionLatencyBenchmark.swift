@@ -25,7 +25,7 @@ import Testing
 )
 @MainActor
 struct InsertionLatencyBenchmark {
-  /// The gate this cycle set for a Catalog Model (ADR-9001).
+  /// The gate ADR-0010 sets for a Catalog Model.
   static let whisperP90Limit = Duration.seconds(1)
 
   struct Pass: Codable {

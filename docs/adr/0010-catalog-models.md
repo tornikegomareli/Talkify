@@ -1,9 +1,8 @@
 # Catalog Models are opt-in recognizers behind the Vocabulary's hint layer
 
-*Status: Accepted (2026-11-10, Jeff, from the cycle 2 review). Fork-only under ADR-9000
-and numbered in its space: it adds a second Swift package and reverses "No Whisper"
-(`CONTRIBUTING.md`), both of which upstream settled. Proposed upstream only after a soak
-with real-voice numbers.*
+*Status: Proposed. It adds a second Swift package and reverses "No Whisper"
+(`CONTRIBUTING.md`), both of which were settled, so it is argued in the issue first. It has
+been soaked on one Mac; real-voice accuracy numbers are not yet collected.*
 
 Talkify gains **Catalog Models**: open-weight speech recognizers the user can choose to
 download from a list committed in this repository. Apple Speech stays the default and
@@ -14,7 +13,7 @@ The question going in was whether any open model is accurate enough to be worth 
 download, a dependency and a reversed rule. Apple's SpeechTranscriber ties the best open
 models on clean read English, so raw accuracy alone is not a reason. Vocabulary is.
 SpeechTranscriber ignores contextual strings, so a learned Vocabulary (ADR-0009) cannot
-reach it. On the cycle 1 corpus, Whisper large-v3-turbo with the Vocabulary as its
+reach it. On a synthetic spike corpus, Whisper large-v3-turbo with the Vocabulary as its
 initial prompt spelled 32 of 36 hard terms and changed no control sentence, at 1.2 %
 WER. Apple's best arm, DictationTranscriber with contextual strings and a custom
 language model, spelled 26 of 36 at 8.5 %. Parakeet's keyword boosting spelled 31 of 36
@@ -22,7 +21,7 @@ at its defaults, but rewrote 11 of 18 control words ("rent" became "Wren"), so a
 recognizer that biases needs the same do-not-touch discipline as every other Vocabulary
 reader.
 
-That corpus is synthetic speech. The first entry ships on the fork on that evidence,
+That corpus is synthetic speech. The first entry is listed on that evidence,
 labelled synthetic in the catalog; real-voice numbers from a soak replace it, and the gate
 (at least 10 points of terms over Apple's best arm, every control kept, p90 finish latency
 at or under 1.0 s, warm resident memory at or under 400 MiB) is held to both.
@@ -30,8 +29,8 @@ at or under 1.0 s, warm resident memory at or under 400 MiB) is held to both.
 The first entry is Whisper large-v3-turbo, run through WhisperKit pinned to an exact
 version (1.1.1) and confined to `Talkify/Whisper/`, as Sparkle is to `Talkify/Updates/`.
 WhisperKit is called only with local paths and with downloading turned off. A Core ML-only runtime written in this repository
-would avoid the package, but it is weeks of decoder work, spent only if upstream asks
-for it. Core AI on macOS 27 replaces the package if the deployment target rises.
+would avoid the package, but it is weeks of decoder work, spent only if the maintainer
+asks for it. Core AI on macOS 27 replaces the package if the deployment target rises.
 
 The catalog is a JSON file in the app bundle. Every file is pinned by repository,
 commit, size and SHA-256 from Talkify's own manifest, never from the host. Each file is
@@ -56,8 +55,7 @@ apply unchanged whichever recognizer ran.
 
 - `CONTEXT.md` gains **Catalog Model**, kept apart from **Speech Model**, which stays
   Apple-managed. "No Whisper fallback" and "Talkify does not bundle or train speech
-  models" are amended on the fork: Talkify still bundles none, and downloads one only
-  on request.
+  models" are amended: Talkify still bundles none, and downloads one only on request.
 - The README's "makes no network requests" becomes one honest sentence. Talkify connects
   for a Catalog Model once, when the user taps Download; nothing spoken is ever sent.
 - The feature requires macOS 26.7 or later, past the CoreML CVE-2026-84624 fix.
@@ -73,7 +71,6 @@ apply unchanged whichever recognizer ran.
 - Learned heard forms record which recognizer produced them, and the Vocabulary gains a
   ranking signal the hint planner can sort by.
 - `SURequireSignedFeed` is turned on, because the catalog and its revocations now travel
-  with the update feed.
-- Every rebase onto upstream carries a package entry in `project.pbxproj`. That conflict
-  hotspot is accepted.
+  with the update feed. `generate_appcast` signs the feed once the new build asks for
+  it, and the release script checks that signature before publishing.
 

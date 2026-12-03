@@ -213,7 +213,7 @@ still cheap to change.
 
 - [Sparkle](https://github.com/sparkle-project/Sparkle) (MIT) updates the app.
 - [WhisperKit](https://github.com/argmaxinc/WhisperKit) by Argmax (MIT) runs the
-  optional Whisper speech model on this fork.
+  optional Whisper speech model.
 - [Whisper](https://github.com/openai/whisper) large-v3-turbo by OpenAI (MIT),
   in the [Core ML conversion](https://huggingface.co/argmaxinc/whisperkit-coreml)
   by Argmax (MIT), is downloaded only if you choose it.

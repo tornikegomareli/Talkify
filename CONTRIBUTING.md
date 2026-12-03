@@ -232,15 +232,17 @@ These are settled. Reopening one needs a new argument, not a preference:
 - Swift 6, strict concurrency complete
 - AppKit is the shell: lifecycle, status item, non-activating panels. SwiftUI
   renders windowed UI inside it
-- Apple Speech by default, `SpeechAnalyzer` and `SpeechTranscriber`. On the
-  Swagatar fork a user may install one Catalog Model, Whisper through WhisperKit,
-  as an opt-in Recognizer (`docs/adr/9001-catalog-models.md`)
+- Apple Speech by default, `SpeechAnalyzer` and `SpeechTranscriber`. A user may
+  install one Catalog Model, Whisper through WhisperKit, as an opt-in Recognizer,
+  with Apple Speech as its fallback (`docs/adr/0010-catalog-models.md`,
+  Proposed). This replaces "Apple Speech only. No Whisper, no local inference
+  models"
 - Model-View with local pure reducers. No MVVM, no TCA, no global store
   (`docs/adr/0005-mv-with-local-reducers.md`)
 - Two third-party dependencies, each confined to one folder: Sparkle in
-  `Talkify/Updates/`, and on the fork WhisperKit, pinned to an exact version, in
-  `Talkify/Whisper/`. Adding another is a decision to raise, not one to make in a
-  pull request
+  `Talkify/Updates/`, and WhisperKit, pinned to an exact version, in
+  `Talkify/Whisper/`. This replaces "exactly one third-party dependency". Adding
+  another is a decision to raise, not one to make in a pull request
 
 Architectural decisions live in [`docs/adr/`](docs/adr/). If your change
 contradicts one, say so in the issue and say why it is worth reopening. If your

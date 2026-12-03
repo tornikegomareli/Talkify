@@ -14,8 +14,8 @@ struct CatalogTests {
   @Test func whisperTurboIsAvailableOnSyntheticEvidence() throws {
     let model = try whisper()
     #expect(model.status == .available)
-    #expect(model.review?.reviewer == "t_c8121969")
-    #expect(model.review?.secondReviewer == "t_47119487")
+    #expect(model.review?.reviewer == "independent re-run and network audit")
+    #expect(model.review?.secondReviewer == "Whisper Recognizer author")
     #expect(model.revoked == nil)
     #expect(model.minHardware.minimumSystemVersion == "26.7")
 
@@ -26,7 +26,7 @@ struct CatalogTests {
     #expect(measured.wer == 0.012)
   }
 
-  /// ADR-9001's gate, held against the numbers the entry is listed on: at least 10 points
+  /// ADR-0010's gate, held against the numbers the entry is listed on: at least 10 points
   /// of terms over Apple's best arm, every control kept, p90 at or under 1.0 s and warm
   /// memory at or under 400 MiB.
   @Test func everyAvailableEntryMeetsTheGate() throws {
@@ -221,7 +221,7 @@ struct CatalogTests {
     #expect(rules(model) == [])
   }
 
-  /// ADR-9001 lists an entry only with a network-deny result as well as its reviewers.
+  /// ADR-0010 lists an entry only with a network-deny result as well as its reviewers.
   @Test func availableRequiresANetworkDenyResult() throws {
     var model = try whisper()
     model.status = .available
@@ -230,7 +230,7 @@ struct CatalogTests {
     #expect(rules(model) == [.availableNeedsNetworkDenyTest])
   }
 
-  /// Only Core ML runs in process (ADR-9001); any other format needs an XPC service first.
+  /// Only Core ML runs in process (ADR-0010); any other format needs an XPC service first.
   @Test(arguments: [CatalogModel.Format.gguf, .safetensors, .json])
   func aFormatThatWouldRunOutsideCoreMLFails(format: CatalogModel.Format) throws {
     var model = try whisper()
