@@ -16,9 +16,11 @@ Two things in Talkify are on-device models, and they are not the same thing. A *
 - AppKit is the application shell: lifecycle, menu bar status item, and non-activating panels such as the HUD
 - SwiftUI renders windowed UI such as settings and onboarding, hosted inside the AppKit shell
 - Talkify uses Swift 6 with complete strict concurrency
-- Talkify uses Apple frameworks only, with one exception: Sparkle, for updating itself
-- Sparkle is the single third-party dependency and is confined to `Talkify/Updates/`; nothing else imports it, and speech, insertion, and the HUD stay pure Apple frameworks
-- Apple's `FoundationModels` is where **Prompt Shaping** runs. It is a system framework holding a system model, so the one-dependency rule and the nothing-leaves-the-Mac promise both hold with a language model in the app: there is no key, no account, and no request
+- Talkify uses Apple frameworks plus two packages: Sparkle, for updating itself, and WhisperKit, which runs a Catalog Model the user chose to install (ADR-0010)
+- Sparkle is confined to `Talkify/Updates/`; nothing else imports it
+- WhisperKit is pinned to an exact version and confined to `Talkify/Whisper/`; it is handed only the files the installer has just re-hashed, with its downloader off, and Apple Speech stays the default Recognizer
+- Insertion and the HUD stay pure Apple frameworks
+- Apple's `FoundationModels` is where **Prompt Shaping** runs. It is a system framework holding a system model, so the dependency rule and the nothing-leaves-the-Mac promise both hold with a language model in the app: there is no key, no account, and no request
 - `Translation` and `NaturalLanguage` are the other two frameworks that read the user's words rather than carry them: the first for **Dictate and Translate**, the second to name the language of a **Read Aloud** selection
 
 ## Language
@@ -54,6 +56,14 @@ _Avoid_: Live Captions
 **Speech Model**:
 An Apple-managed, on-device language asset used by the Speech framework.
 _Avoid_: Bundled model, Talkify model, Whisper model
+
+**Recognizer**:
+What turns a **Direct Dictation** session's audio into text. Apple Speech is one; a Catalog Model would be another. It is fed by the session's microphone rather than owning one, and takes the **Vocabulary** as hints ordered likeliest last.
+_Avoid_: Engine, backend, transcriber (Apple's own type)
+
+**Catalog Model**:
+An open-weight speech recognizer named in the catalog bundled with the app, pinned file by file, that the user may download and pick as the **Recognizer**. Distinct from a **Speech Model**, which Apple manages.
+_Avoid_: Whisper model, custom model, local model
 
 **Prompt Shaping**:
 An opt-in pass that rewrites finished **Direct Dictation** text through the **On-device model** before insertion, using the session's **Shaping Prompt**.
@@ -236,9 +246,14 @@ _Avoid_: Transcript history, cloud analytics
 - The HUD shows a language tag only while a second **Dictation Language** is configured
 - Speech models use Apple's `lingering` retention policy
 - Talkify prepares the selected speech model shortly after launch
-- Talkify does not bundle or train speech models, and does not bundle, train, or fine-tune the **On-device model** either: both belong to macOS, which is why the whole app is a few megabytes
+- Talkify biases recognition with a user-authored **Vocabulary**; it does not bundle, train, or modify speech models (it bundles none, and downloads a **Catalog Model** only when the user asks for one), and does not bundle, train, or fine-tune the **On-device model** either: both belong to macOS, which is why the whole app is a few megabytes
+- A **Vocabulary Term** is a word or short phrase the user typed in Settings, at most 100 of them, which is Apple's ceiling for contextual strings
+- The Vocabulary is applied when an analyzer is prepared, never on the keypress; editing it rebuilds the warm analyzers so the next session carries the change
+- Failing to bias never fails a session: it is a hint, and an analyzer that refused it transcribes as an empty Vocabulary does
+- The Vocabulary holds only what the user typed; nothing is derived from what was dictated, so no recognized text is persisted by it
+- One Vocabulary serves both dictation languages, because a name is spelled the same way whichever language surrounds it
 - Onboarding installs the Apple-managed language asset only when it is missing and waits for completion
-- Talkify uses Apple Speech exclusively and has no Whisper fallback
+- Talkify uses Apple Speech by default and as every session's fallback. A user may download one **Catalog Model**, Whisper large-v3-turbo, and pick it as the **Recognizer** (ADR-0010)
 - Language selectors show only locales supported by Apple Speech
 - Version 1 uses the current macOS default microphone
 - Talkify follows system input-device changes between sessions; a device change during an active session may end that session
