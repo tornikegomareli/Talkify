@@ -1,6 +1,6 @@
 cask "talkify" do
-  version "1.0.0"
-  sha256 "a21e06a723bbd3f5a120002da14052422dfd874fe29287128a0c899a03fa396f"
+  version "1.1.0"
+  sha256 "c860b251db0db34dfa7eadbb1a593d563a18e96b36ded9c54f4e9c8564574cfd"
 
   url "https://github.com/tornikegomareli/Talkify/releases/download/v#{version}/Talkify.dmg"
   name "Talkify"

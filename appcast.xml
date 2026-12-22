@@ -1,5 +1,6 @@
-<?xml version="1.0" standalone="yes"?>
-<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+<?xml version="1.0" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
         <title>Talkify</title>
         <!--
@@ -15,6 +16,17 @@
           and keeps the five most recent.
         -->
         <item>
+            <title>1.1.0</title>
+            <pubDate>Tue, 22 Dec 2026 14:08:01 +0400</pubDate>
+            <link>https://usetalkify.app</link>
+            <sparkle:fullReleaseNotesLink>https://github.com/tornikegomareli/Talkify/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>214</sparkle:version>
+            <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/tornikegomareli/Talkify/releases/download/v1.1.0/Talkify-v1.1.0.zip" length="9800634" type="application/octet-stream" sparkle:edSignature="TO4ucdAKs0EsjifLMEimDXX/SYXzEWiGfHvj8IFRdBR1PwgPvjMSe6Cvm1idK1MsiFgcRRlHcqF7Ee34hMNHAg=="></enclosure>
+        </item>
+        <item>
             <title>1.0.0</title>
             <pubDate>Sat, 17 Oct 2026 13:24:20 +0400</pubDate>
             <link>https://usetalkify.app</link>
@@ -23,7 +35,7 @@
             <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/tornikegomareli/Talkify/releases/download/v1.0.0/Talkify-v1.0.0.zip" length="9065134" type="application/octet-stream" sparkle:edSignature="yODLyNRp0/HaMKf/uzY7SKlezA9F42QRZkQW/eZdth8RslCe2mp6dSzfE5kJ1KShySreIO7va8vPk9WJYgkBCA=="/>
+            <enclosure url="https://github.com/tornikegomareli/Talkify/releases/download/v1.0.0/Talkify-v1.0.0.zip" length="9065134" type="application/octet-stream" sparkle:edSignature="yODLyNRp0/HaMKf/uzY7SKlezA9F42QRZkQW/eZdth8RslCe2mp6dSzfE5kJ1KShySreIO7va8vPk9WJYgkBCA=="></enclosure>
         </item>
         <item>
             <title>0.9.0</title>
@@ -34,7 +46,7 @@
             <sparkle:shortVersionString>0.9.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/tornikegomareli/Talkify/releases/download/v0.9.0/Talkify-v0.9.0.zip" length="9045980" type="application/octet-stream" sparkle:edSignature="7dc/vQpJ/uDn9B12WQOFUOURq2912aiKEtot46t5fRkzWM2blca+9de8DEfGlxmhfHnBGEtRycMn3OkEf5syAQ=="/>
+            <enclosure url="https://github.com/tornikegomareli/Talkify/releases/download/v0.9.0/Talkify-v0.9.0.zip" length="9045980" type="application/octet-stream" sparkle:edSignature="7dc/vQpJ/uDn9B12WQOFUOURq2912aiKEtot46t5fRkzWM2blca+9de8DEfGlxmhfHnBGEtRycMn3OkEf5syAQ=="></enclosure>
         </item>
         <item>
             <title>0.8.3</title>
@@ -45,7 +57,7 @@
             <sparkle:shortVersionString>0.8.3</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/tornikegomareli/Talkify/releases/download/v0.8.3/Talkify-v0.8.3.zip" length="9019188" type="application/octet-stream" sparkle:edSignature="XjO3UZ9DswyXHmgd/rPNxIy2+7OdmFEIaNdDSpHNynAKwf6YQH3Oc3vsp8flcPF9kREPDVX7EMFZo+3xsialAg=="/>
+            <enclosure url="https://github.com/tornikegomareli/Talkify/releases/download/v0.8.3/Talkify-v0.8.3.zip" length="9019188" type="application/octet-stream" sparkle:edSignature="XjO3UZ9DswyXHmgd/rPNxIy2+7OdmFEIaNdDSpHNynAKwf6YQH3Oc3vsp8flcPF9kREPDVX7EMFZo+3xsialAg=="></enclosure>
         </item>
         <item>
             <title>0.8.2</title>
@@ -56,7 +68,10 @@
             <sparkle:shortVersionString>0.8.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/tornikegomareli/Talkify/releases/download/v0.8.2/Talkify-v0.8.2.zip" length="9015956" type="application/octet-stream" sparkle:edSignature="8GhzM3d6k0HPuto5xVL/pCT9aGMkuAf8WXEWwZe9/RBFSon84B29TqE6WOqs5OJ1CcQJlVKvsjr1XbvVc6d2CA=="/>
+            <enclosure url="https://github.com/tornikegomareli/Talkify/releases/download/v0.8.2/Talkify-v0.8.2.zip" length="9015956" type="application/octet-stream" sparkle:edSignature="8GhzM3d6k0HPuto5xVL/pCT9aGMkuAf8WXEWwZe9/RBFSon84B29TqE6WOqs5OJ1CcQJlVKvsjr1XbvVc6d2CA=="></enclosure>
         </item>
     </channel>
-</rss>
+</rss><!-- sparkle-signatures:
+edSignature: wQwpBZMPwaoYXSYaulyHZM2vZ1QvZhv/pOCw374GfVtlF1AuETsn2u+/trHk+0kBwGYMacoloitxYBdNkjE6Ag==
+length: 5382
+-->
