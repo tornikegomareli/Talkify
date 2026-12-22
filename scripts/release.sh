@@ -387,7 +387,12 @@ SPARKLE_BIN="$(dirname "$SPARKLE_BIN")"
 
 [[ -s "$APPCAST" ]] || fail "generate_appcast produced no appcast"
 grep -q "sparkle:edSignature" "$APPCAST" || fail "the appcast has no EdDSA signature"
-echo "  appcast written, signature present"
+# The app sets SURequireSignedFeed (ADR-0010), so an unsigned feed offers it
+# nothing. generate_appcast signs the feed itself because the new build asks
+# for it; this checks that it did.
+"$SPARKLE_BIN/sign_update" --verify "$APPCAST" \
+  || fail "the appcast's own signature does not verify"
+echo "  appcast written, archive and feed signatures present"
 
 # -------------------------------------------------------------------- cask
 

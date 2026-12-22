@@ -7,6 +7,10 @@ actor SpeechRecognitionService {
   struct Update: Sendable {
     let finalizedText: String
     let volatileText: String
+    /// Voice was heard, with no words to show yet. A Recognizer that posts no
+    /// draft text, such as Whisper, sends this so the session knows it is not
+    /// silent before it finishes.
+    var heardSpeech = false
 
     var displayText: String {
       finalizedText + volatileText
@@ -85,11 +89,14 @@ actor SpeechRecognitionService {
     let transcriber: SpeechTranscriber
     let analyzer: SpeechAnalyzer
     let audioFormat: AVAudioFormat
+    /// The words this analyzer was biased toward when it was built. Kept so a
+    /// warm session can be recognized as out of date rather than trusted: an
+    /// analyzer built before a word was added would go on missing it.
+    let vocabulary: [String]
   }
 
   private struct ActiveSession {
     let prepared: PreparedSession
-    let input: MicrophoneInput
     let continuation: AsyncStream<AnalyzerInput>.Continuation
     let resultTask: Task<String, any Error>
   }
@@ -98,7 +105,13 @@ actor SpeechRecognitionService {
   /// only worth having if it answers as fast as the first, and that means
   /// keeping its analyzer prepared rather than building it on the keypress.
   private var preparedSessions: [Locale: PreparedSession] = [:]
+  /// Words every analyzer built from here on is biased toward.
+  private var vocabulary: [String] = []
   private var activeSession: ActiveSession?
+  /// The live session's input, readable off the actor: `feed` runs on the
+  /// audio thread and cannot wait for the actor between two buffers.
+  private nonisolated let feedTarget =
+    OSAllocatedUnfairLock<AsyncStream<AnalyzerInput>.Continuation?>(initialState: nil)
   /// Locales reserved with AssetInventory, oldest first. The system caps how
   /// many an app may hold (`maximumReservedLocales`), so the oldest is
   /// released when a new one would exceed it.
@@ -145,11 +158,33 @@ actor SpeechRecognitionService {
     try await ensureWarm(locale: locale)
   }
 
+  /// The words Apple Speech is told to expect from now on.
+  ///
+  /// Warm sessions carry the list they were built with, so a change drops them
+  /// and the next prewarm rebuilds. Pushing new terms into a live analyzer
+  /// instead would leave a session that is already recording biased two ways.
+  func setVocabulary(_ terms: [String]) async {
+    guard terms != vocabulary else { return }
+    vocabulary = terms
+    // Builds in flight would finish carrying the old list. Warm sessions are
+    // dropped here too, though `ensureWarm` would notice them anyway.
+    for locale in Set(preparedSessions.keys).union(buildTasks.keys) {
+      discard(locale: locale)
+    }
+  }
+
   /// Leaves a warm session for this locale in `preparedSessions`, building
   /// one only if no build is already under way. Exactly one path owns the
   /// cache, so two awaiters of the same build can never end up with the same
   /// analyzer, one using it while the other caches it as idle.
   private func ensureWarm(locale: Locale) async throws {
+    // A warm session built before the word list changed is stale. Checked here
+    // rather than relying on something outside to invalidate it: a stale
+    // analyzer would go on missing a word the user has already added, and the
+    // reason would be invisible.
+    if let warm = preparedSessions[locale], warm.vocabulary != vocabulary {
+      discard(locale: locale)
+    }
     if preparedSessions[locale] != nil { return }
 
     let task: Task<PreparedSession, any Error>
@@ -180,6 +215,18 @@ actor SpeechRecognitionService {
   /// cancel one build while a later call installs another under the same
   /// locale; clearing blindly would drop the newer task's entry and let a third
   /// build start, which is exactly the duplicate install this map prevents.
+  /// Points the analyzer at the user's words.
+  ///
+  /// Never throws outward. Biasing is a hint: an analyzer that refused it
+  /// transcribes exactly as it would with an empty list, and failing a session
+  /// over a hint would trade the whole feature for part of one.
+  private func bias(_ analyzer: SpeechAnalyzer, toward terms: [String]) async {
+    guard !terms.isEmpty else { return }
+    var context = await analyzer.context
+    context.contextualStrings[.general] = terms
+    try? await analyzer.setContext(context)
+  }
+
   private func clearBuildTask(_ task: Task<PreparedSession, any Error>, for locale: Locale) {
     if buildTasks[locale] == task {
       buildTasks[locale] = nil
@@ -203,8 +250,7 @@ actor SpeechRecognitionService {
   func start(
     locale: Locale,
     updateHandler: @escaping @Sendable (Update) -> Void,
-    failureHandler: @escaping @Sendable (String) -> Void,
-    levelHandler: (@Sendable (Float) -> Void)? = nil
+    beginFeeding: @Sendable (AVAudioFormat) throws -> Void
   ) async throws {
     guard activeSession == nil else {
       throw RecognitionError.sessionAlreadyActive
@@ -228,34 +274,26 @@ actor SpeechRecognitionService {
       return accumulator.completedText
     }
 
-    let input = MicrophoneInput(
-      analyzerContinuation: continuation,
-      failureHandler: { error in
-        failureHandler(error.localizedDescription)
-      },
-      levelHandler: levelHandler
-    )
-
     activeSession = ActiveSession(
       prepared: prepared,
-      input: input,
       continuation: continuation,
       resultTask: resultTask
     )
+    feedTarget.withLock { $0 = continuation }
 
     do {
       // Start capturing before SpeechAnalyzer finishes attaching to the
       // stream. Bluetooth inputs can take hundreds of milliseconds to become
       // ready, and the stream keeps those early buffers until the analyzer
       // starts consuming them.
-      try input.start(outputFormat: prepared.audioFormat)
+      try beginFeeding(prepared.audioFormat)
       try Task.checkCancellation()
       try await prepared.analyzer.start(inputSequence: stream)
       try Task.checkCancellation()
     } catch {
       activeSession = nil
+      feedTarget.withLock { $0 = nil }
       continuation.finish()
-      input.stop()
       await prepared.analyzer.cancelAndFinishNow()
       resultTask.cancel()
       throw error
@@ -267,8 +305,7 @@ actor SpeechRecognitionService {
       throw RecognitionError.noActiveSession
     }
     activeSession = nil
-
-    session.input.stop()
+    feedTarget.withLock { $0 = nil }
     session.continuation.finish()
 
     do {
@@ -286,8 +323,7 @@ actor SpeechRecognitionService {
   func cancel() async {
     guard let session = activeSession else { return }
     activeSession = nil
-
-    session.input.stop()
+    feedTarget.withLock { $0 = nil }
     session.continuation.finish()
     await session.prepared.analyzer.cancelAndFinishNow()
     session.resultTask.cancel()
@@ -369,12 +405,14 @@ actor SpeechRecognitionService {
     )
     let analyzer = SpeechAnalyzer(modules: modules, options: options)
     try await analyzer.prepareToAnalyze(in: audioFormat)
+    await bias(analyzer, toward: vocabulary)
 
     return PreparedSession(
       locale: locale,
       transcriber: transcriber,
       analyzer: analyzer,
-      audioFormat: audioFormat
+      audioFormat: audioFormat,
+      vocabulary: vocabulary
     )
   }
 
@@ -460,5 +498,23 @@ actor SpeechRecognitionService {
     Task { [weak self] in
       try? await self?.prewarm(locale: locale)
     }
+  }
+}
+
+/// Apple Speech as a Recognizer. Its hints are the Vocabulary's contextual
+/// strings, so they bias the analyzer when it is built, never on the keypress.
+extension SpeechRecognitionService: Recognizer {
+  func setHints(_ hints: [String]) async {
+    await setVocabulary(HintPlanner.contextualStrings(for: hints))
+  }
+
+  /// A buffer with no session to hear it is dropped quietly, the way a
+  /// finished stream always swallowed the tail of a stopping microphone.
+  nonisolated func feed(_ buffer: AVAudioPCMBuffer) -> Bool {
+    guard let continuation = feedTarget.withLock({ $0 }) else { return true }
+    if case .dropped = continuation.yield(AnalyzerInput(buffer: buffer)) {
+      return false
+    }
+    return true
   }
 }

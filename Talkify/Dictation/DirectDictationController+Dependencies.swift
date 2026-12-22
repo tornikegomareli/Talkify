@@ -7,14 +7,23 @@ import AppKit
 /// fakes instead of a live microphone, Accessibility, and pasteboard.
 extension DirectDictationController {
   struct Dependencies {
-    // Speech recognition, wrapping the SpeechRecognitionService actor.
+    // Speech recognition. Languages and warming are Apple Speech's own; the
+    // session itself runs through a Recognizer, fed by the microphone: the
+    // chosen Catalog Model once it is warm, Apple Speech otherwise.
     let setDownloadHandler: @Sendable (
       @escaping @Sendable (SpeechRecognitionService.ModelDownload) -> Void
     ) async -> Void
     let resolveLocale: @Sendable (String?) async throws -> Locale
     let supportedLocale: @Sendable (String) async -> Locale?
     let retainOnly: @Sendable ([Locale]) async -> Void
+    /// The Vocabulary, handed to the Recognizer as its hints before anything
+    /// warms.
+    let setVocabulary: @Sendable ([String]) async -> Void
     let prewarm: @Sendable (Locale) async throws -> Void
+    /// Loads and warms the chosen Catalog Model, or releases it when Apple
+    /// Speech is chosen. Never throws: a failure is the next session's
+    /// fallback, and Apple Speech is already warm.
+    let prepareRecognizer: @Sendable () async -> Void
     let startRecognition: @Sendable (
       Locale,
       _ updateHandler: @escaping @Sendable (SpeechRecognitionService.Update) -> Void,
@@ -95,9 +104,15 @@ extension DirectDictationController {
     static func live(
       hudController: DictationHUDController,
       usageTracker: UsageTracker,
-      textInsertionService: TextInsertionService
+      textInsertionService: TextInsertionService,
+      recognizerStore: RecognizerStore
     ) -> Self {
       let speechService = SpeechRecognitionService()
+      let recognizers = DictationRecognizers(
+        appleSpeech: speechService,
+        store: recognizerStore,
+        load: DictationRecognizers.loadCatalogModel
+      )
       let historyStore = DictationHistoryStore()
 
       return Self(
@@ -105,18 +120,25 @@ extension DirectDictationController {
         resolveLocale: { try await speechService.resolveLocale(identifier: $0) },
         supportedLocale: { await speechService.supportedLocale(identifier: $0) },
         retainOnly: { await speechService.retainOnly(locales: $0) },
+        // In the order they were added, the newest last: until something ranks
+        // them, recency is the best guess at what is likeliest.
+        setVocabulary: { await recognizers.setHints($0) },
         prewarm: { try await speechService.prewarm(locale: $0) },
+        prepareRecognizer: { await recognizers.prepare() },
         startRecognition: { locale, updateHandler, failureHandler, levelHandler in
-          try await speechService.start(
+          try await recognizers.start(
             locale: locale,
             updateHandler: updateHandler,
             failureHandler: failureHandler,
             levelHandler: levelHandler
           )
         },
-        finishRecognition: { try await speechService.finish() },
-        cancelRecognition: { await speechService.cancel() },
-        shutDownRecognition: { await speechService.shutDown() },
+        finishRecognition: { try await recognizers.finish() },
+        cancelRecognition: { await recognizers.cancel() },
+        shutDownRecognition: {
+          await recognizers.cancel()
+          await speechService.shutDown()
+        },
         translation: TranslationCoordinator(
           service: TranslationService(client: .live)
         ),
